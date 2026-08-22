@@ -9,6 +9,12 @@ class Click extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'device',
+        'referer',
+        'ip_hash',
+    ];
+
     public function link()
     {
         return $this->belongsTo(Link::class);

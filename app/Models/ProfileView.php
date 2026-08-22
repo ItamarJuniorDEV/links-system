@@ -9,6 +9,12 @@ class ProfileView extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'device',
+        'referer',
+        'ip_hash',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);
