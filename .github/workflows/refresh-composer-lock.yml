@@ -1,0 +1,41 @@
+name: Refresh Composer Lock
+
+on:
+  push:
+    branches: [fix/model-safety-review]
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v7
+        with:
+          ref: fix/model-safety-review
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+
+      - name: Refresh vulnerable packages
+        run: composer update guzzlehttp/guzzle guzzlehttp/psr7 league/commonmark --with-all-dependencies --no-interaction --no-progress
+
+      - name: Validate dependency audit
+        run: composer audit --locked --no-interaction
+
+      - name: Commit lockfile when changed
+        run: |
+          if git diff --quiet composer.lock; then
+            exit 0
+          fi
+          git config user.name "Itamar Junior"
+          git config user.email "100168621+ItamarJuniorDEV@users.noreply.github.com"
+          git add composer.lock
+          git commit -m "chore: atualizar dependências vulneráveis"
+          git push origin HEAD:fix/model-safety-review
