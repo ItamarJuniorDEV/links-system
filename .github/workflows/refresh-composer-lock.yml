@@ -22,12 +22,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          content=$(base64 -w0 composer.lock)
-          sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/blobs" \
-            --method POST \
-            -f content="$content" \
-            -f encoding=base64 \
-            --jq '.sha')
+          python3 - <<'PY'
+          import base64, json
+          from pathlib import Path
+          content = base64.b64encode(Path('composer.lock').read_bytes()).decode()
+          Path('blob.json').write_text(json.dumps({'content': content, 'encoding': 'base64'}))
+          PY
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/blobs" --method POST --input blob.json --jq '.sha')
           echo "LOCK_BLOB_SHA=$sha"
       - uses: actions/upload-artifact@v6
         with:
