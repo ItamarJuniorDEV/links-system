@@ -1,8 +1,8 @@
 name: refresh-composer-lock
 
 on:
-  push:
-    branches: [chore/links-quality-standard]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
